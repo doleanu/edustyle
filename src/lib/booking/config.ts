@@ -3,7 +3,7 @@
 // The whole booking backend is OPTIONAL. If the Google / storage env vars are
 // not set, hasBookingBackend() returns false and the public booking form falls
 // back to its original WhatsApp-only behaviour. This keeps the LIVE site safe
-// while the Google Cloud + Upstash setup is still being wired up: the moment the
+// while the Google Cloud + Supabase setup is still being wired up: the moment the
 // env vars are added in Vercel, the real calendar-backed flow activates on its own.
 
 // Canary Islands run on Atlantic/Canary — one hour BEHIND mainland Spain. Every
@@ -29,18 +29,13 @@ export function redirectUri(origin: string) {
   return `${origin}/api/auth/callback`;
 }
 
-function kvUrl() {
-  return process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL ?? "";
-}
-
-function kvToken() {
-  return process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN ?? "";
-}
-
-export function kvConfig() {
-  const url = kvUrl();
-  const token = kvToken();
-  return url && token ? { url, token } : null;
+// Supabase (schema "edustyle", table kv) holds the refresh token, settings,
+// price list and idempotency keys. Server-only: the service_role key bypasses
+// RLS, so it must never get a NEXT_PUBLIC_ prefix.
+export function supabaseConfig() {
+  const url = process.env.SUPABASE_URL ?? "";
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+  return url && serviceRoleKey ? { url, serviceRoleKey } : null;
 }
 
 export function sessionSecret() {
@@ -61,7 +56,7 @@ export function hasBookingBackend() {
       googleClientSecret() &&
       OWNER_EMAIL &&
       sessionSecret() &&
-      kvConfig()
+      supabaseConfig()
   );
 }
 

@@ -18,7 +18,7 @@ import { type Lang } from "@/lib/content";
 import { getLivePrices } from "@/lib/pricelist/render";
 
 // Shared page body for every language route. The price list is read from the owner-edited price list
-// (Redis; falls back to content.ts until the first save) and the page is regenerated when he saves.
+// (Supabase kv; falls back to content.ts until the first save) and the page is regenerated when he saves.
 export async function SiteBody({ lang }: { lang: Lang }) {
   const { groups, prices } = await getLivePrices(lang);
   return (

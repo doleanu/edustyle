@@ -1,11 +1,12 @@
 /* Eduardo Style · admin-kit instance: config, categories, seed from content.ts, storage, auth. */
 import { createPriceList, type Storage } from "./service";
-import { redisStorage } from "./storage.redis";
+import { kvStorage } from "./storage.supabase";
 import { getCookie } from "./handler";
 import { seedPrice, type LText, type PriceListConfig, type PriceListData } from "./model";
 import type { EditorConfig } from "@/components/admin/PriceListEditor";
 import { content, type Lang } from "@/lib/content";
-import { hasBookingBackend, kvConfig } from "@/lib/booking/config";
+import { hasBookingBackend } from "@/lib/booking/config";
+import { getKv } from "@/lib/kv";
 import { readSession, SESSION_COOKIE } from "@/lib/booking/session";
 
 const LANGS: Lang[] = ["es", "en", "fr", "de"];
@@ -67,10 +68,10 @@ function seed(): PriceListData {
   };
 }
 
-// Same Upstash Redis the booking backend already uses (free tier), namespaced.
-const kv = kvConfig();
+// Same Supabase kv table the booking backend uses, namespaced.
+const kv = getKv();
 const storage: Storage = kv
-  ? redisStorage({ url: kv.url, token: kv.token, prefix: "edustyle:owner:pricelist" })
+  ? kvStorage(kv, "edustyle:owner:pricelist")
   : { read: async () => null, write: async () => { throw new Error("KV not configured"); } };
 
 export const pl = createPriceList({
